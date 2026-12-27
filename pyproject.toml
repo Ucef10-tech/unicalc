@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "unicalc"
+version = "0.1.8"
+description = "Unified CLI/TUI scientific calculator: SymPy CAS, NumPy/SciPy, Octave/Sage bridges, TI emulation launcher, terminal plotting with clickable symbol palette"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Unicalc contributors" }]
+keywords = ["cas", "sympy", "tui", "calculator", "plot", "textual"]
+dependencies = [
+    "sympy>=1.12",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "textual>=0.60",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
+plot-hd = []
+# Optional external engines are detected at runtime, never required:
+#   octave   -> sudo pacman -S octave        (Arch/CachyOS)
+#   sage     -> sudo pacman -S sagemath      (or conda-forge sagemath)
+#   tiemu/tilp -> sudo pacman -S tiemu tilp  (AUR if needed; ROM dumps are user-provided)
+
+[project.scripts]
+unicalc = "unicalc.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/unicalc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+asyncio_default_fixture_loop_scope = "function"

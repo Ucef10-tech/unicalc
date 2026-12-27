@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
-· Arch Linux / CachyOS
+· [Arch Linux](https://archlinux.org/) / [CachyOS](https://cachyos.org/)
 
 Calculatrice scientifique **CLI + TUI** en Python réunissant dans un seul flux de travail : calcul formel (**SymPy**), calcul numérique (**NumPy / SciPy**), scène multi-courbes façon Desmos, rendu naturel multi-lignes, ponts externes (**GNU Octave**, **SageMath**) et lanceur d'outils TI (**tiemu**, **tilp**).
 

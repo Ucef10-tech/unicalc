@@ -2,6 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/Tests-49%20passed-brightgreen.svg)](tests/test_unicalc.py)
 [Arch Linux](https://archlinux.org/) / [CachyOS](https://cachyos.org/)
 
 A fast **CLI + TUI scientific calculator** in Python uniting symbolic computer algebra (**SymPy**), numerical computing (**NumPy / SciPy**), a Desmos-style multi-layer graphing scene, ClassWiz-inspired natural multi-line formatting, external bridges (**GNU Octave**, **SageMath**), and a **TI toolchain launcher** (**tiemu**, **tilp**) in a single workflow.
@@ -47,6 +48,55 @@ fish_add_path ~/.local/bin
 unicalc --version
 unicalc doctor
 "$ROOT/.venv.fish/bin/python" -m pytest "$ROOT/tests" -q
+```
+
+### Download & Install Latest Release (`fish`)
+
+Pull the latest GitHub release (`releases/latest`), preferring a `.tar.gz` release asset with a `tarball_url` fallback, then reinstall into `$HOME/unicalc/.venv.fish`:
+
+```fish
+function unicalc_install_latest
+    set -l REPO "Ucef10-tech/unicalc"
+    set -l API "[https://api.github.com/repos/$REPO/releases/latest](https://api.github.com/repos/$REPO/releases/latest)"
+    set -l ROOT "$HOME/unicalc"
+    set -l TMP (mktemp -d)
+
+    set -l META (curl -fsSL -H "Accept: application/vnd.github+json" "$API")
+    or begin
+        echo "Error: failed to fetch latest GitHub release metadata." >&2
+        rm -rf "$TMP"
+        return 1
+    end
+
+    set -l TAG (printf '%s' "$META" | python3 -c "import sys, json; d=json.load(sys.stdin); print(d.get('tag_name',''))")
+    set -l ASSET_URL (printf '%s' "$META" | python3 -c "import sys, json; d=json.load(sys.stdin); assets=[a for a in d.get('assets',[]) if a.get('name','').endswith('.tar.gz')]; print(assets[0]['browser_download_url'] if assets else d.get('tarball_url',''))")
+
+    echo "Latest release: $TAG"
+    set -l ARCHIVE "$TMP/unicalc-latest.tar.gz"
+    curl -fL "$ASSET_URL" -o "$ARCHIVE"
+
+    mkdir -p "$ROOT"
+    set -l SRC "$TMP/src"
+    mkdir -p "$SRC"
+    tar -xzf "$ARCHIVE" -C "$SRC"
+
+    set -l TOP (find "$SRC" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+    if test -n "$TOP"
+        rsync -a --exclude='.venv.fish' --exclude='.git' "$TOP/" "$ROOT/"
+    end
+
+    if not test -d "$ROOT/.venv.fish"
+        python3 -m venv "$ROOT/.venv.fish"
+    end
+    "$ROOT/.venv.fish/bin/python" -m pip install --upgrade pip
+    "$ROOT/.venv.fish/bin/pip" install -e "$ROOT"
+
+    mkdir -p "$HOME/.local/bin"
+    ln -sfn "$ROOT/.venv.fish/bin/unicalc" "$HOME/.local/bin/unicalc"
+
+    rm -rf "$TMP"
+    unicalc --version
+end
 ```
 
 ---

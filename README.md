@@ -28,14 +28,18 @@ A fast **CLI + TUI scientific calculator** in Python uniting symbolic computer a
 No `cd` step is required:
 
 ```fish
-set -l ROOT $HOME/unicalc
+set -l ROOT "$HOME/unicalc"
 
 # Optional system dependencies (core works without them)
 sudo pacman -S --needed python python-pip wl-clipboard
 # sudo pacman -S --needed octave sagemath
 
+# Clone repository (or extract a release archive into "$ROOT")
+git clone [https://github.com/Ucef10-tech/unicalc.git](https://github.com/Ucef10-tech/unicalc.git) "$ROOT"
+
 # Isolated virtual environment + editable install
 python3 -m venv "$ROOT/.venv.fish"
+"$ROOT/.venv.fish/bin/python" -m pip install --upgrade pip
 "$ROOT/.venv.fish/bin/pip" install -e "$ROOT"
 "$ROOT/.venv.fish/bin/pip" install pytest pytest-asyncio
 
@@ -93,6 +97,7 @@ function unicalc_install_latest
 
     mkdir -p "$HOME/.local/bin"
     ln -sfn "$ROOT/.venv.fish/bin/unicalc" "$HOME/.local/bin/unicalc"
+    fish_add_path "$HOME/.local/bin"
 
     rm -rf "$TMP"
     unicalc --version
@@ -185,4 +190,3 @@ Released under the **MIT** license — see [LICENSE](LICENSE).
 - **v0.1.2**: Fixed-width palette buttons (14 cells, left-aligned) and input padding so the cursor no longer hides the placeholder.
 - **v0.1.1**: Fixed-height palette, live insertion preview bar (`inserted: ... → ...`), shorter placeholder, and `Ctrl+P` → `pi` (Textual command palette disabled).
 - **v0.1.0**: Initial release — SymPy CAS, NumPy/SciPy numerical engine, Octave/Sage bridges, `tiemu`/`tilp` launcher, Braille + Matplotlib plotting, clickable palette, and SQLite history (21 tests).
-
